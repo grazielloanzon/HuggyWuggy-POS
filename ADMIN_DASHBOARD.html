@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard</title>
+
+<link rel="stylesheet" href="ADMIN_DASHBOARD.css">
+<link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="sidebar">
+    <h2>Admin</h2>
+
+    <button onclick="showSection('inventory')">
+        <i class='bx bx-box'></i> Inventory
+    </button>
+
+    <button onclick="showSection('time')">
+        <i class="bx bx-clock-dashed-half"></i> Time Logs
+    </button>
+
+    <button onclick="showSection('sales')">
+        <i class='bx bx-receipt'></i> Sales
+    </button>
+
+    <button onclick="logout()">
+        <i class="bx bx-arrow-out-left-square-half"></i> Logout
+    </button>
+</div>
+
+    <div class="main">
+
+        <!-- TIME -->
+        <div id="timeSection" style="display:none;">
+            <h1>Time Logs</h1>
+
+            <select id="userEmail">
+                <option value="">All Users</option>
+                <option value="Graziel Loanzon">Graziel Loanzon</option>
+                <option value="Diane Doroin">Diane Doroin</option>
+                <option value="Shaynna Cachila">Shaynna Cachila</option>
+                <option value="Antoniette Chico">Antoniette Chico</option>
+            </select>
+            <button onclick="resetUser()">Reset User</button>
+            <button onclick="resetAll()">Reset All Today</button>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Date</th>
+                        <th>Time In</th>
+                        <th>Time Out</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsTable"></tbody>
+            </table>
+        </div>
+
+        
+
+<!-- SALES -->
+<div id="salesSection" style="display:none;">
+    <h1>Sales Logs</h1>
+
+    <div style="margin-bottom:10px;">
+        <button onclick="showSales('all')">All</button>
+        <button onclick="showSales('daily')">Daily</button>
+        <button onclick="showSales('weekly')">Weekly</button>
+        <button onclick="showSales('monthly')">Monthly</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Receipt #</th>
+                <th>Cashier</th>
+                <th>Date/Time</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Cash</th>
+                <th>Change</th>
+            </tr>
+        </thead>
+        <tbody id="salesTable"></tbody>
+    </table>
+
+    <button onclick="clearSales()">Clear Sales</button>
+</div>
+
+<div id="inventorySection">
+
+    <h1>Inventory</h1>
+
+    <!-- TABS -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showInventoryTab('products')">Products</button>
+        <button class="tab-btn" onclick="showInventoryTab('history')">History</button>
+    </div>
+
+    <!-- PRODUCTS TAB -->
+    <div id="productsTab">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Item</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="inventoryTable"></tbody>
+        </table>
+    </div>
+
+    <!-- HISTORY TAB -->
+    <div id="historyTab" style="display:none;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date/Time</th>
+                    <th>Item</th>
+                    <th>Action</th>
+                    <th>Quantity</th>
+                    <th>Stock After</th>
+                </tr>
+            </thead>
+            <tbody id="historyTable"></tbody>
+        </table>
+
+        <button onclick="clearHistory()">Clear History</button>
+    </div>
+
+</div>
+
+<script>
+
+function showSection(section) {
+    document.getElementById("inventorySection").style.display = "none";
+    document.getElementById("timeSection").style.display = "none";
+    document.getElementById("salesSection").style.display = "none";
+
+    document.querySelectorAll(".sidebar button").forEach(btn => btn.classList.remove("active"));
+
+    if (section === "inventory") {
+        document.getElementById("inventorySection").style.display = "block";
+        document.querySelectorAll(".sidebar button")[0].classList.add("active");
+    }
+
+    if (section === "time") {
+        document.getElementById("timeSection").style.display = "block";
+        document.querySelectorAll(".sidebar button")[1].classList.add("active");
+    }
+
+    if (section === "sales") {
+        document.getElementById("salesSection").style.display = "block";
+        document.querySelectorAll(".sidebar button")[2].classList.add("active");
+    }
+}
+
+function logout() {
+    if (confirm("Are you sure you want to logout?")) {
+        localStorage.clear();
+        window.location.href = "LOGIN.html";
+    }
+}
+
+const defaultProducts = [
+    { id: 1001, title: "Benjamin Clawhauser", price: 269, stock: 30 },
+    { id: 1002, title: "Dr. Fuzzby", price: 299, stock: 30 },
+    { id: 1003, title: "Nibbles Maplestick", price: 299, stock: 30 },
+    { id: 1004, title: "Finnick", price: 359, stock: 30 },
+    { id: 1005, title: "Pawbert Lynxley", price: 359, stock: 30 },
+    { id: 1006, title: "Flash the Sloth", price: 379, stock: 30 },
+    { id: 1007, title: "Juddy Hopps", price: 399, stock: 30 },
+    { id: 1008, title: "Nick Wilde", price: 399, stock: 30 },
+    { id: 1009, title: "Grey De'Snake", price: 399, stock: 30 }
+];
+
+function initInventory() {
+    if (!localStorage.getItem("products")) {
+        localStorage.setItem("products", JSON.stringify(defaultProducts));
+    }
+}
+
+function loadInventory() {
+    let products = JSON.parse(localStorage.getItem("products")) || [];
+    const table = document.getElementById("inventoryTable");
+    table.innerHTML = "";
+
+    products.forEach(p => {
+        const row = document.createElement("tr");
+        if (p.stock <= 3) row.classList.add("low");
+
+        row.innerHTML = `
+            <td>${p.id}</td>
+            <td>${p.title}</td>
+            <td>₱${p.price}</td>
+            <td>${p.stock}</td>
+            <td>
+                <button class="btn-minus" onclick="deduct(${p.id})">-</button>
+                <button class="btn-plus" onclick="restock(${p.id})">+</button>
+            </td>
+        `;
+        table.appendChild(row);
+    });
+}
+
+function logHistory(item, action, qty, stock) {
+    let history = JSON.parse(localStorage.getItem("inventoryHistory")) || [];
+
+    history.push({
+        date: new Date().toLocaleString(),
+        item,
+        action,
+        quantity: qty,
+        stockAfter: stock
+    });
+
+    localStorage.setItem("inventoryHistory", JSON.stringify(history));
+}
+
+function logSaleToHistory(sale) {
+    let products = JSON.parse(localStorage.getItem("products")) || [];
+    let history = JSON.parse(localStorage.getItem("inventoryHistory")) || [];
+
+    sale.items.forEach(item => {
+        let product = products.find(p => p.title === item.title);
+        if (!product) return;
+
+        history.push({
+            date: new Date().toLocaleString(),
+            item: item.title,
+            action: "Sold",
+            quantity: item.quantity,
+            stockAfter: product.stock
+        });
+    });
+
+    localStorage.setItem("inventoryHistory", JSON.stringify(history));
+}
+
+function restock(id) {
+    let products = JSON.parse(localStorage.getItem("products"));
+    let p = products.find(x => x.id === id);
+    let qty = parseInt(prompt("Add quantity:"));
+    if (!qty || qty <= 0) return;
+
+    p.stock += qty;
+    logHistory(p.title, "Added", qty, p.stock);
+
+    localStorage.setItem("products", JSON.stringify(products));
+    loadInventory();
+}
+
+function deduct(id) {
+    let products = JSON.parse(localStorage.getItem("products"));
+    let p = products.find(x => x.id === id);
+    let qty = parseInt(prompt("Deduct quantity:"));
+    if (!qty || qty <= 0 || qty > p.stock) return;
+
+    p.stock -= qty;
+    logHistory(p.title, "Deducted", qty, p.stock);
+
+    localStorage.setItem("products", JSON.stringify(products));
+    loadInventory();
+}
+
+function loadHistory() {
+    let history = JSON.parse(localStorage.getItem("inventoryHistory")) || [];
+    const table = document.getElementById("historyTable");
+    table.innerHTML = "";
+
+    if (history.length === 0) {
+        table.innerHTML = `<tr><td colspan="5">No history yet</td></tr>`;
+        return;
+    }
+
+    history.slice().reverse().forEach(h => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td>${h.date}</td>
+            <td>${h.item}</td>
+            <td>${h.action}</td>
+            <td>${h.quantity}</td>
+            <td>${h.stockAfter}</td>
+        `;
+        table.appendChild(row);
+    });
+}
+
+function clearHistory() {
+    localStorage.removeItem("inventoryHistory");
+    loadHistory();
+}
+
+function showInventoryTab(tab) {
+    document.getElementById("productsTab").style.display = "none";
+    document.getElementById("historyTab").style.display = "none";
+
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+
+    if (tab === "products") {
+        document.getElementById("productsTab").style.display = "block";
+        document.querySelectorAll(".tab-btn")[0].classList.add("active");
+    }
+
+    if (tab === "history") {
+        document.getElementById("historyTab").style.display = "block";
+        document.querySelectorAll(".tab-btn")[1].classList.add("active");
+        loadHistory();
+    }
+}
+
+function loadRecords() {
+    let records = JSON.parse(localStorage.getItem("timeRecords")) || {};
+    const tbody = document.getElementById("recordsTable");
+    const selectedUser = document.getElementById("userEmail").value;
+
+    tbody.innerHTML = "";
+
+    for (let user in records) {
+        
+        if (selectedUser && user !== selectedUser) continue;
+
+        records[user].forEach((r, index) => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${user}</td>
+                <td>${r.date}</td>
+                <td>${r.timeIn || "-"}</td>
+                <td>${r.timeOut || "-"}</td>
+                <td>
+                    <button onclick="deleteRecord('${user}', ${index})">❌</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+}
+
+function deleteRecord(user, index) {
+    let records = JSON.parse(localStorage.getItem("timeRecords")) || {};
+    let record = records[user][index];
+
+    if (!confirm(`Delete record for ${user} on ${record.date}?`)) return;
+
+    records[user].splice(index, 1);
+
+    if (records[user].length === 0) {
+        delete records[user];
+    }
+
+    localStorage.setItem("timeRecords", JSON.stringify(records));
+    loadRecords();
+}
+
+function resetUser() {
+    const selectedUser = document.getElementById("userEmail").value;
+
+    if (!selectedUser) {
+        alert("Please select a user first!");
+        return;
+    }
+
+    if (!confirm(`Reset all records for ${selectedUser}?`)) return;
+
+    let records = JSON.parse(localStorage.getItem("timeRecords")) || {};
+
+    delete records[selectedUser];
+
+    localStorage.setItem("timeRecords", JSON.stringify(records));
+    loadRecords();
+}
+
+function resetAll() {
+    if (!confirm("Reset ALL users' records for today?")) return;
+
+    let records = JSON.parse(localStorage.getItem("timeRecords")) || {};
+    const today = new Date().toISOString().split("T")[0];
+
+    for (let user in records) {
+        records[user] = records[user].filter(r => r.date !== today);
+
+        if (records[user].length === 0) {
+            delete records[user];
+        }
+    }
+
+    localStorage.setItem("timeRecords", JSON.stringify(records));
+    loadRecords();
+}
+
+function showSales(type = "all") {
+    let sales = JSON.parse(localStorage.getItem("sales")) || [];
+    const table = document.getElementById("salesTable");
+    table.innerHTML = "";
+
+    if (sales.length === 0) {
+        table.innerHTML = `<tr><td colspan="7">No sales yet</td></tr>`;
+        return;
+    }
+
+    let now = new Date();
+
+    let filtered = sales.filter(s => {
+        let saleDate = new Date(s.date);
+
+        if (type === "daily") {
+            return saleDate.toDateString() === now.toDateString();
+        }
+
+        if (type === "weekly") {
+            let weekAgo = new Date();
+            weekAgo.setDate(now.getDate() - 7);
+            return saleDate >= weekAgo;
+        }
+
+        if (type === "monthly") {
+            return (
+                saleDate.getMonth() === now.getMonth() &&
+                saleDate.getFullYear() === now.getFullYear()
+            );
+        }
+
+        return true;
+    });
+
+    let totalSales = 0;
+
+    filtered.slice().reverse().forEach(s => {
+        let items = (s.items || []).map(i => `${i.title} (${i.quantity})`).join(", ");
+        totalSales += s.total || 0;
+
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td>${s.receiptNo || "N/A"}</td>
+            <td>${s.cashier || "Unknown"}</td>
+            <td>${s.date || "-"}</td>
+            <td>${items}</td>
+            <td>₱${(s.total || 0).toFixed(2)}</td>
+            <td>₱${(s.cash || 0).toFixed(2)}</td>
+            <td>₱${(s.change || 0).toFixed(2)}</td>
+        `;
+        table.appendChild(row);
+    });
+
+    const totalRow = document.createElement("tr");
+    totalRow.innerHTML = `
+        <td colspan="4"><strong>Total</strong></td>
+        <td colspan="3"><strong>₱${totalSales.toFixed(2)}</strong></td>
+    `;
+    table.appendChild(totalRow);
+}
+
+function clearSales() {
+    localStorage.removeItem("sales");
+    loadSales();
+}
+
+initInventory();
+loadInventory();
+loadRecords();
+showSales("all");
+
+document.getElementById("userEmail").addEventListener("change", loadRecords);
+</script>
+
+</body>
+</html>

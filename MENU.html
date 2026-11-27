@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Menu</title>
+    <link rel="stylesheet" href="MENU.css">
+    <link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
+    
+</head>
+<body>
+
+    <header>
+        <a href="#" class="logo">
+            <img src="FINAL LOGO.png" alt="Logo">
+            <span>Huggy Wuggy</span>
+        </a>
+
+        <div id="cart-icon">
+            <i class="bx bx-receipt"></i>
+            <span class="cart-item-count">
+
+            </span>
+            </div>
+        
+    </header>
+
+    
+
+<div class="cart" id="receiptModal">
+
+
+    <div class="cart-content" style="display:none;"></div>
+
+    <div class="receipt">
+
+
+
+        <div class="center">
+            <h2>Huggy Wuggy</h2>
+            <p>C5-Extension Las Piñas City</p>
+            <p>hw.zootopia@gmail.com</p>
+            <p>09668606651/(8)-8711262</p>
+            <p>TIN: 008-532-597-012</p>
+            <br>
+        </div>
+
+        <div class="left">
+            <p>Cashier: <span id="cashier-name"></span></p>
+            <p>Receipt #: <span id="receipt-no"></span></p>
+            <p>Date: <span id="datetime"></span></p>
+        </div>
+
+        <div class="line"></div>
+
+        <div class="item header">
+            <span>Item</span>
+            <span>Qty</span>
+            <span>Amount</span>
+            <span></span>
+        </div>
+
+
+        <div id="items"></div>
+
+
+        <div class="line"></div>
+
+<div class="summary">
+    <div class="row"><span>Net Sales</span><span id="net-sales">₱0.00</span></div>
+    <div class="row"><span>VAT (12%)</span><span id="vat">₱0.00</span></div>
+    <div class="row total-row"><span>Total (VAT Inc.)</span><span id="grand-total">₱0.00</span></div>
+</div>
+
+<div class="line"></div>
+
+<div class="payment">
+    <div class="row"><span>Cash</span><span id="cash">₱0.00</span></div>
+    <div class="row"><span>Change</span><span id="change">₱0.00</span></div>
+</div>
+
+<div class="line"></div>
+
+<p class="center-text">Thank you for your purchase!</p>
+<p class="center-text">Scan for feedback</p>
+
+<div class="qr">
+    <img src="QR_CODE.png" alt="QR Code">
+</div>
+
+<p class="center-text">License ID: ZPE-2025-PLUSH-001</p>
+<p class="center-text">Issued: Zootopia City</p>
+
+<p class="center-text">This is a fictional certification for</p>
+<p class="center-text">display and project purposes only.</p>
+
+<div class="line"></div>
+
+
+<p class="center-text">THIS SERVES AS YOUR SALES INVOICE.</p>
+
+
+        <div class="line"></div>
+<div class="receipt-actions">
+        <button onclick="enterCash()">Enter Cash</button>
+        <button onclick="window.print()">Print</button>
+        <button onclick="confirmSale()">Confirm</button>
+</div>
+    </div>
+
+    <i class="bx bx-x" id="cart-close"></i>
+</div>
+
+    <section class="shop">
+
+        <div class="top-bar">
+
+        <a href="TIMECLOCK.HTML" class="timeclock-btn">Time Clock</a>
+        </div>
+
+        <h1 class="section-title">Shop Products</h1>
+        <div class="product-content">
+            <div class="product-box">
+                <div class="img-box">
+                    <img src="1.png">
+                </div>
+                <h2 class="product-title">Benjamin Clawhauser</h2>
+                <div class="price-and-cart">
+                    <span class="price">₱269.00</span>
+                    <i class="bx bx-cart-alt add-cart"></i>
+                </div>
+            </div>
+
+            <div class="product-box">
+                <div class="img-box">
+                    <img src="2.png">
+                </div>
+                <h2 class="product-title">Dr. Fuzzby</h2>
+                <div class="price-and-cart">
+                    <span class="price">₱299.00</span>
+                    <i class="bx bx-cart-alt add-cart"></i>
+                </div>
+            </div>
+
+            <div class="product-box">
+                <div class="img-box">
+                    <img src="3.png">
+                </div>
+                <h2 class="product-title">Nibbles Maplestick</h2>
+                <div class="price-and-cart">
+                    <span class="price">₱299.00</span>
+                    <i class="bx bx-cart-alt add-cart"></i>
+                </div>
+            </div>
+            
+            <div class="product-box">
+                <div class="img-box">
+                    <img src="4.png">
+                </div>
+                <h2 class="product-title">Finnick</h2>
+                <div class="price-and-cart">
+                    <span class="price">₱359.00</span>
+                    <i class="bx bx-cart-alt add-cart"></i>
+                </div>
+            </div>
+
+            <div class="product-box">
+                <div class="img-box">
+                    <img src="5.png">
+                </div>
+                <h2 class="product-title">Pawbert Lynxley</h2>
+                <div class="price-and-cart">
+                    <span class="price">₱359.00</span>
+                    <i class="bx bx-cart-alt add-cart"></i>
+                </div>
+            </div>
+
+            <div class="product-box">
+                <div class="img-box">
+                    <img src="6.png">
+                </div>
+                <h2 class="product-title">Flash the Sloth</h2>
+                <div class="price-and-cart">
+                    <span class="price">₱379.00</span>
+                    <i class="bx bx-cart-alt add-cart"></i>
+                </div>
+            </div>
+
+            <div class="product-box">
+                <div class="img-box">
+                    <img src="7.png">
+                </div>
+                <h2 class="product-title">Juddy Hopps</h2>
+                <div class="price-and-cart">
+                    <span class="price">₱399.00</span>
+                    <i class="bx bx-cart-alt add-cart"></i>
+                </div>
+            </div>
+
+            <div class="product-box">
+                <div class="img-box">
+                    <img src="8.png">
+                </div>
+                <h2 class="product-title">Nick Wilde</h2>
+                <div class="price-and-cart">
+                    <span class="price">₱399.00</span>
+                    <i class="bx bx-cart-alt add-cart"></i>
+                </div>
+            </div>
+
+            <div class="product-box">
+                <div class="img-box">
+                    <img src="9.png">
+                </div>
+                <h2 class="product-title">Grey De'Snake</h2>
+                <div class="price-and-cart">
+                    <span class="price">₱399.00</span>
+                    <i class="bx bx-cart-alt add-cart"></i>
+                </div>
+            </div>
+
+
+        
+    </section>
+<script src="MENU.js"></script>
+</body>
+</html>

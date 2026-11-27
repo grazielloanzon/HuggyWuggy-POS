@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Login Form in HTML and CSS</title>
+    <link rel="stylesheet" href="LOGIN.css">
+    <link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="container">
+
+
+    <div class="left-panel">
+        <h1>Welcome!</h1>
+        <h3>Bring Home the Wild, They Bring You the Cuddle</h3>
+        <br>
+        <p><i>Sign in to access your dashboard and manage your store.</i></p>
+    </div>
+
+
+    <div class="right-panel">
+        <div class="wrapper">
+            <form onsubmit="login(event)">
+
+                <div class="logo">
+                    <img src="LOGO.png" height="100">
+                </div>
+
+                <div class="input-box">
+                    <input type="email" id="username" placeholder="Email" required>
+                    <i class='bx bx-user'></i>
+                </div>
+
+                <div class="input-box">
+                    <input type="password" id="password" placeholder="Password" required>
+                    <i class='bx bx-eye-slash' id="togglePassword" style="cursor:pointer;"></i>
+                </div>
+
+                <div class="remember-forgot">
+                    <label><input type="checkbox"> Remember me</label>  
+                    
+                </div>
+
+                <div class="test">
+                    <select id="role">
+                        <option value="user">User</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn">Login</button>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+<script>
+function login(event) {
+    event.preventDefault();
+
+    var email = document.getElementById("username").value;
+    var pass = document.getElementById("password").value;
+    var role = document.getElementById("role").value;
+
+
+    var adminEmail = "admin@example.com";
+    var adminPass = "DemoAdmin123!";
+
+
+    var userEmail = "cashier@example.com";
+    var userPass = "DemoCashier123!";
+
+    if (role === "admin" && email === adminEmail && pass === adminPass) {
+        alert("Admin login successful!");
+        localStorage.setItem("loggedInUser", email);
+        localStorage.setItem("role", "admin");
+
+        window.location.assign("ADMIN_DASHBOARD.html"); 
+    }
+
+
+    else if (role === "user" && email === userEmail && pass === userPass) {
+        alert("User login successful!");
+        localStorage.setItem("loggedInUser", email);
+        localStorage.setItem("role", "user");
+
+        window.location.assign("TIMECLOCK.html");
+    }
+
+    else {
+        alert("Invalid email, password, or role.");
+    }
+}
+
+const togglePassword = document.getElementById("togglePassword");
+const password = document.getElementById("password");
+
+togglePassword.addEventListener("click", function () {
+    const type = password.getAttribute("type") === "password" ? "text" : "password";
+    password.setAttribute("type", type);
+
+    // toggle icon
+    this.classList.toggle("bx-eye-slash");
+    this.classList.toggle("bx-eye");
+});
+</script>
+
+</body>
+</html>

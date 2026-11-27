@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel - Time Logs</title>
+<style>
+  * { 
+    margin: 0; 
+    padding: 0; 
+    box-sizing: border-box; 
+    font-family: Arial, sans-serif; 
+}
+  body { 
+    background: #1e1e1e; 
+    color: #fff; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    min-height: 100vh; 
+}
+  .wrapper { 
+    width: 800px; 
+    padding: 30px; 
+    background: rgba(0,0,0,0.8); 
+    border-radius: 12px; 
+}
+  h1 { 
+    text-align: center; 
+    margin-bottom: 20px; 
+}
+  table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    margin-top: 20px; 
+}
+  th, td { 
+    border: 1px solid #fff; 
+    padding: 8px; 
+    text-align: center; 
+}
+  th { 
+    background: #333; 
+}
+  input, button { 
+    padding: 8px; 
+    margin: 5px 0; 
+    border-radius: 6px; 
+    border: none; 
+}
+  input { 
+    width: 200px; 
+}
+  button { 
+    cursor: pointer; 
+}
+  #resetAllBtn { 
+    background: #f44336; 
+    color: #fff; 
+    width: 100%; 
+    margin-top: 15px; 
+}
+  #resetUserBtn { 
+    background: #2196F3; 
+    color: #fff; 
+    margin-left: 10px; 
+}
+select {
+    padding: 10px;
+    border-radius: 6px;
+    border: none;
+    width: 220px;
+}
+
+</style>
+</head>
+<body>
+<div class="wrapper">
+    <h1>Admin Panel - Time Logs</h1>
+
+    <div>
+        <strong>Reset Specific User:</strong>
+        <select id="userEmail">
+    <option value="" disabled selected>Select User</option>
+    <option value="Graziel Loanzon">Graziel Loanzon</option>
+    <option value="Diane Doroin">Diane Doroin</option>
+    <option value="Shaynna Cachila">Shaynna Cachila</option>
+    <option value="Antoniette Chico">Antoniette Chico</option>
+</select>
+        <button id="resetUserBtn">Reset User</button>
+    </div>
+
+    <button id="resetAllBtn">Reset Today’s Logs for All Users</button>
+
+    <h2>Records</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>User Email</th>
+                <th>Date</th>
+                <th>Time In</th>
+                <th>Time Out</th>
+            </tr>
+        </thead>
+        <tbody id="recordsTable"></tbody>
+    </table>
+</div>
+
+<script>
+const today = new Date().toLocaleDateString();
+let records = JSON.parse(localStorage.getItem("timeRecords")) || {};
+
+function loadRecords() {
+    const tbody = document.getElementById("recordsTable");
+    tbody.innerHTML = "";
+
+    for (let user in records) {
+        records[user].forEach(record => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${user}</td>
+                <td>${record.date}</td>
+                <td>${record.timeIn || "-"}</td>
+                <td>${record.timeOut || "-"}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+}
+
+
+document.getElementById("resetAllBtn").addEventListener("click", () => {
+    for (let user in records) {
+        records[user] = records[user].filter(r => r.date !== today);
+    }
+    localStorage.setItem("timeRecords", JSON.stringify(records));
+    alert("Today's logs for all users have been reset!");
+    loadRecords();
+});
+
+
+document.getElementById("resetUserBtn").addEventListener("click", () => {
+    const email = document.getElementById("userEmail").value;
+    if (!email) { alert("Enter a user email!"); return; }
+    if (!records[email]) { alert("User not found!"); return; }
+
+    records[email] = records[email].filter(r => r.date !== today);
+    localStorage.setItem("timeRecords", JSON.stringify(records));
+    alert(`Today's logs for ${email} have been reset!`);
+    loadRecords();
+});
+
+loadRecords();
+</script>
+</body>
+</html>

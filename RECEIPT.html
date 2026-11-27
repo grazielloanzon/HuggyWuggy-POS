@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Receipt</title>
+
+<style>
+body {
+    font-family: monospace;
+    background: #f5f5f5;
+}
+
+.receipt {
+    width: 320px;
+    margin: 40px auto;
+    padding: 20px;
+    background: white;
+    border: 1px dashed #000;
+}
+
+.center h2 {
+    margin: 0;
+    font-size: 18px;
+    text-align: center;
+}
+
+.center p {
+    margin: 1px 0;
+    font-size: 13px;
+    line-height: 1.1;
+    text-align: center;
+}
+
+.left p {
+    margin: 1px 0;
+    font-size: 13px;
+    line-height: 1.1;
+    text-align: left;
+}
+
+.line {
+    border-top: 1px dashed black;
+    margin: 10px 0;
+}
+
+.item {
+    display: grid;
+    grid-template-columns: 1fr 40px 80px 30px;
+    font-size: 14px;
+    align-items: center;
+}
+
+.item span:nth-child(2) {
+    text-align: center;
+}
+
+.item span:nth-child(3) {
+    text-align: right;
+}
+
+.remove-btn {
+    cursor: pointer;
+    color: red;
+    text-align: center;
+    font-weight: bold;
+}
+
+.total, .extra {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 5px;
+}
+
+button {
+    margin-top: 15px;
+    width: 100%;
+    padding: 10px;
+    cursor: pointer;
+}
+
+.thanks {
+    text-align: center;
+}
+
+.invoice {
+    text-align: center;
+}
+.qr-section {
+    text-align: center;
+    margin-top: 10px;
+}
+
+.qr-section img {
+    width: 120px;
+    height: 120px;
+    margin-top: 5px;
+}
+.action-buttons {
+    position: fixed;
+    left: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.action-buttons button {
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+@media print {
+    .no-print {
+        display: none;
+    }
+
+    .remove-btn {
+        display: none;
+    }
+
+    .item {
+        grid-template-columns: 1fr 40px 80px;
+    }
+
+    body {
+        background: white;
+    }
+
+    .receipt {
+        border: none;
+        box-shadow: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="receipt">
+    <div class="center">
+        <h2>Huggy Wuggy</h2>
+        <p>C5-Extension Las Piñas City</p>
+        <p>hw.zootopia@gmail.com</p>
+        <p>09668606651/8-8711262</p>
+        <p>TIN: 008-532-597-012</p>
+        <br>
+    </div>
+
+    <div class="left">
+        <p>Cashier: <span id="cashier-name"></span></p>
+        <p>Receipt #: <span id="receipt-no"></span></p>
+        <p>Receipt Date: <span id="datetime"></p>
+    </div>
+
+    <div class="line"></div>
+
+    <div class="item" style="font-weight: bold;">
+        <span>Item</span>
+        <span>Qty</span>
+        <span>Amount</span>
+        <span></span>
+    </div>
+
+    <div id="items"></div>
+
+    <div class="line"></div>
+
+    <div class="total">
+        <span>Net Sales</span>
+        <span id="subtotal">₱0</span>
+    </div>
+
+    <div class="total">
+        <span>VAT (12%)</span>
+        <span id="tax">₱0</span>
+    </div>
+
+    <div class="total">
+        <strong>Total (VAT Inc.)</strong>
+        <strong id="total">₱0</strong>
+    </div>
+
+    <div class="line"></div>
+
+    <div class="extra">
+        <span>Cash</span>
+        <span id="cash">₱0</span>
+    </div>
+
+    <div class="extra">
+        <span>Change</span>
+        <span id="change">₱0</span>
+    </div>
+
+    <div class="line"></div>
+
+    <p class="thanks">Thank you for your purchase!</p>
+
+    <div class="qr-section">
+        <p>Scan for feedback</p>
+        <img src="QR_CODE.png" alt="Feedback QR Code">
+        </div>
+
+    <div class="line"></div>
+    <div class="line"></div>
+
+    <p class="invoice">THIS SERVES AS YOUR SALES INVOICE.</p>
+
+    <div class="line"></div>
+    <div class="line"></div>
+
+</div> <!-- end of receipt -->
+
+<div class="action-buttons no-print">
+    <button onclick="enterCash()">Enter Cash</button>
+    <button onclick="handlePrint()">Print</button>
+    <button onclick="goBack()">Back to Shop</button>
+</div>
+
+
+
+<script>
+let data = JSON.parse(localStorage.getItem("receipt")) || [];
+
+const itemsContainer = document.getElementById("items");
+const subtotalEl = document.getElementById("subtotal");
+const taxEl = document.getElementById("tax");
+const totalEl = document.getElementById("total");
+
+let subtotal = 0;
+let grandTotal = 0;
+
+function renderReceipt() {
+    itemsContainer.innerHTML = "";
+    subtotal = 0;
+
+    data.forEach((item, index) => {
+        const price = parseFloat(item.price.replace("₱", ""));
+        const qty = parseInt(item.quantity);
+        const total = price * qty;
+        subtotal += total;
+
+        const div = document.createElement("div");
+        div.classList.add("item");
+        div.innerHTML = `
+            <span>${item.title}</span>
+            <span>${qty}</span>
+            <span>₱${total.toFixed(2)}</span>
+            <span class="remove-btn" onclick="removeItem(${index})">✖</span>
+        `;
+        itemsContainer.appendChild(div);
+    });
+
+    updateTotals();
+}
+
+function removeItem(index) {
+    let products = JSON.parse(localStorage.getItem("products")) || [];
+
+    const removedItem = data[index];
+    const qty = parseInt(removedItem.quantity);
+
+    const product = products.find(p => p.id === removedItem.id);
+
+    if (product) {
+        product.stock += qty;
+    }
+
+    localStorage.setItem("products", JSON.stringify(products));
+
+    data.splice(index, 1);
+    localStorage.setItem("receipt", JSON.stringify(data));
+
+    renderReceipt();
+}
+
+function updateTotals() {
+    const net = subtotal / 1.12;
+    const tax = subtotal - net;
+    grandTotal = subtotal;
+
+    subtotalEl.textContent = "₱" + net.toFixed(2);
+    taxEl.textContent = "₱" + tax.toFixed(2);
+    totalEl.textContent = "₱" + grandTotal.toFixed(2);
+}
+
+document.getElementById("datetime").textContent = new Date().toLocaleString();
+
+const cashier = localStorage.getItem("cashierName") || "Unknown";
+document.getElementById("cashier-name").textContent = cashier;
+
+const receiptNo = localStorage.getItem("receiptNumber") || "N/A";
+document.getElementById("receipt-no").textContent = receiptNo;
+
+function enterCash() {
+    const cash = parseFloat(prompt("Enter cash amount:"));
+    if (isNaN(cash)) return alert("Invalid cash amount");
+    if (cash < grandTotal) return alert("Insufficient cash!");
+
+    const change = cash - grandTotal;
+
+    document.getElementById("cash").textContent = "₱" + cash.toFixed(2);
+    document.getElementById("change").textContent = "₱" + change.toFixed(2);
+}
+
+function handlePrint() {
+    if (data.length === 0) return alert("No items to print.");
+
+    saveSaleRecord(); 
+    window.print();
+}
+
+function saveSaleRecord() {
+    let sales = JSON.parse(localStorage.getItem("sales")) || [];
+
+    sales.push({
+        receiptNo: localStorage.getItem("receiptNumber"),
+        cashier: localStorage.getItem("cashierName"),
+        date: new Date().toLocaleString(),
+        items: data,
+        total: grandTotal
+    });
+
+    localStorage.setItem("sales", JSON.stringify(sales));
+    localStorage.removeItem("receipt");
+}
+
+function goBack() {
+    window.location.href = "MENU.html";
+}
+
+renderReceipt();
+</script>
+
+</body>
+</html>

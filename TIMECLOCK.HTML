@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time Clock</title>
+<link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
+<style>
+* { 
+    margin: 0; 
+    padding: 0; 
+    box-sizing: border-box; 
+    font-family: 'Poppins', sans-serif; 
+}
+
+body { 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    min-height: 100vh; 
+    background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+    color: #1e293b; 
+    padding-top: 100px;
+}
+
+/* MAIN CARD */
+.wrapper { 
+    width: 550px; 
+    padding: 35px; 
+    border-radius: 20px; 
+    background: rgba(255,255,255,0.8);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+}
+
+/* HEADER */
+h1 { 
+    margin-bottom: 10px; 
+    font-size: 28px;
+    font-weight: 700;
+}
+
+#user-info {
+    margin-bottom: 15px;
+    font-size: 14px;
+    color: #64748b;
+}
+
+/* SELECT */
+select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    background: white;
+    font-size: 14px;
+    margin-bottom: 20px;
+    cursor: pointer;
+}
+
+/* BUTTONS */
+.buttons { 
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.buttons button { 
+    flex: 1;
+    padding: 14px;
+    font-size: 15px; 
+    border: none; 
+    border-radius: 12px; 
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-weight: 600;
+}
+
+#timeInBtn { 
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+}
+
+#timeOutBtn { 
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+/* TABLE */
+h2 {
+    margin-bottom: 10px;
+    font-size: 18px;
+}
+
+table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+th { 
+    background: #0f172a;
+    color: white;
+    font-weight: 500;
+}
+
+th, td { 
+    padding: 12px; 
+    text-align: center; 
+}
+
+tbody tr {
+    background: white;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* ACTION BUTTONS */
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    transition: 0.2s;
+}
+
+.logoutBtn {
+    background: #f97316;
+    color: white;
+}
+
+.cashierBtn {
+    background: #6366f1;
+    color: white;
+}
+
+.logoutBtn:hover {
+    background: #ea580c;
+}
+
+.cashierBtn:hover {
+    background: #4f46e5;
+}
+header{
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 10px 9%;
+    background: #ffffff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 99;
+}
+
+
+.logo{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 26px;
+    color: #3cb31f;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.logo img{
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+}
+</style>
+</head>
+
+<body>
+    <header>
+    <a href="MENU.html" class="logo">
+        <img src="FINAL LOGO.png" alt="Logo">
+        <span>Huggy Wuggy</span>
+    </a>
+</header>
+<div class="wrapper">
+    <h1>Time Clock</h1>
+
+    <div id="user-info"></div>
+
+    <select id="userSelect">
+                <option value="" disabled selected>Select User</option>
+                <option value="Graziel Loanzon">Graziel Loanzon</option>
+                <option value="Diane Doroin">Diane Doroin</option>
+                <option value="Shaynna Cachila">Shaynna Cachila</option>
+                <option value="Antoniette Chico">Antoniette Chico</option>
+            </select>
+
+    <div class="buttons">
+        <button id="timeInBtn">⏰ Time In</button>
+        <button id="timeOutBtn">🕒 Time Out</button>
+    </div>
+
+    <h2>Records</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Time In</th>
+                <th>Time Out</th>
+            </tr>
+        </thead>
+        <tbody id="recordsTable"></tbody>
+    </table>
+
+    <div class="action-buttons">
+    <button id="logoutBtn" class="btn logoutBtn">
+        <i class="bx bx-arrow-out-left-square-half"></i> Logout</button>
+    <button id="cashierBtn" class="btn cashierBtn">
+        <i class="bx bx-monitor"></i> Cashier</button>
+</div>
+
+</div>
+
+
+
+<script>
+
+let currentUser = localStorage.getItem("loggedInUser");
+if (!currentUser) window.location.href = "LOGIN.html";
+
+const userSelect = document.getElementById("userSelect");
+const userInfo = document.getElementById("user-info");
+
+const cashierPins = {
+    "Select User": "0000",
+    "Graziel Loanzon": "1111",
+    "Diane Doroin": "2222",
+    "Shaynna Cachila": "3333",
+    "Antoniette Chico": "4444"
+};
+
+let cashierName = localStorage.getItem("cashierName");
+
+if (cashierName) {
+    userSelect.value = cashierName;
+    userInfo.textContent = `Welcome, ${cashierName}!`;
+} else {
+    userInfo.textContent = "Please select a cashier";
+}
+
+userSelect.addEventListener("change", () => {
+    const selected = userSelect.value;
+    if (!selected) return;
+
+    const enteredPin = prompt(`Enter PIN for ${selected}:`);
+
+    if (enteredPin !== cashierPins[selected]) {
+        alert("Incorrect PIN!");
+        userSelect.value = "";
+        return;
+    }
+
+    localStorage.setItem("cashierName", selected);
+    userInfo.textContent = `Welcome, ${selected}!`;
+
+    loadRecords();
+});
+
+const userKey = localStorage.getItem("cashierName") || currentUser;
+
+let records = JSON.parse(localStorage.getItem("timeRecords")) || {};
+if (!records[userKey]) records[userKey] = [];
+
+function loadRecords() {
+    const key = localStorage.getItem("cashierName") || currentUser;
+
+    if (!records[key]) records[key] = [];
+
+    const tbody = document.getElementById("recordsTable");
+    tbody.innerHTML = "";
+
+    const sorted = records[key].slice().sort((a,b) => new Date(b.date) - new Date(a.date));
+
+    sorted.forEach(r => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${r.date}</td>
+            <td>${r.timeIn || "-"}</td>
+            <td>${r.timeOut || "-"}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+loadRecords();
+
+
+document.getElementById("timeInBtn").addEventListener("click", () => {
+    
+    const key = localStorage.getItem("cashierName");
+    if (!key) return alert("Please select cashier first!");
+
+    const now = new Date();
+    const dateStr = new Date().toISOString().split("T")[0];
+    const timeStr = now.toLocaleTimeString();
+
+    let unfinished = records[key].find(r => !r.timeOut);
+    if (unfinished) {
+        unfinished.timeOut = "AUTO-CLOSED";
+    }
+
+    let today = records[key].find(r => r.date === dateStr);
+
+    if (today && today.timeIn) {
+        alert("Already timed in today!");
+        return;
+    }
+
+    if (today) {
+        today.timeIn = timeStr;
+    } else {
+        records[key].push({ date: dateStr, timeIn: timeStr, timeOut: null });
+    }
+
+    localStorage.setItem("timeRecords", JSON.stringify(records));
+    loadRecords();
+});
+
+document.getElementById("timeOutBtn").addEventListener("click", () => {
+    
+    const key = localStorage.getItem("cashierName");
+    if (!key) return alert("Please select cashier first!");
+
+    const now = new Date();
+    const dateStr = new Date().toISOString().split("T")[0];
+    const timeStr = now.toLocaleTimeString();
+
+    let today = records[key].find(r => r.date === dateStr);
+
+    if (!today || !today.timeIn) {
+        alert("You must time in first!");
+        return;
+    }
+
+    if (today.timeOut) {
+        alert("Already timed out today!");
+        return;
+    }
+
+    today.timeOut = timeStr;
+
+    localStorage.setItem("timeRecords", JSON.stringify(records));
+    loadRecords();
+});
+
+
+document.getElementById("logoutBtn").addEventListener("click", () => {
+    if (confirm("Are you sure you want to logout?")) {
+        localStorage.removeItem("loggedInUser");
+        window.location.href = "LOGIN.html";
+    }
+});
+
+
+document.getElementById("cashierBtn").addEventListener("click", () => {
+    const selectedCashier = localStorage.getItem("cashierName");
+
+    if (!selectedCashier) {
+        alert("Please select a cashier first!");
+        return;
+    }
+
+    window.location.href = "MENU.html";
+});
+
+</script>
+</body>
+</html>

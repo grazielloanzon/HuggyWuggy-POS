@@ -1,0 +1,192 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+body {
+    background: #f4f6f9;
+    color: #333;
+}
+
+.container {
+    display: flex;
+    height: 100vh;
+}
+
+.sidebar {
+    width: 240px;
+    background: #000000;
+    padding: 20px;
+    color: #fff;
+}
+
+.sidebar h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    font-weight: 600;
+}
+
+.sidebar button {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    background: transparent;
+    border: none;
+    color: #cbd5e1;
+    cursor: pointer;
+    text-align: left;
+    border-radius: 8px;
+    transition: 0.2s;
+}
+
+.sidebar button:hover {
+    background: #334155;
+    color: #fff;
+}
+
+.sidebar i {
+    margin-right: 10px;
+}
+
+.main {
+    flex: 1;
+    padding: 25px;
+    overflow-y: auto;
+}
+
+h1 {
+    margin-bottom: 15px;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+th {
+    background: #f1f5f9;
+    color: #555;
+    font-weight: 600;
+}
+
+th, td {
+    padding: 12px;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+}
+
+tr:hover {
+    background: #f9fafb;
+}
+
+.low {
+    background: #fff3f3;
+}
+
+/* DEFAULT BUTTONS */
+button {
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s;
+    background: #acadb0;
+    color: #000000;
+}
+
+button:hover {
+    background: #cbd5e1;
+}
+
+/* PLUS AND MINUS BUTTON */
+.btn-minus {
+    background: #ef4444;
+    color: white;
+}
+
+.btn-minus:hover {
+    background: #dc2626;
+}
+.deleteRecord {
+    background: blue;
+}
+
+.btn-plus {
+    background: #22c55e;
+    color: white;
+}
+
+.btn-plus:hover {
+    background: #16a34a;
+}
+
+#salesSection button {
+    margin-right: 8px;
+    margin-top: 15px;
+}
+#historyTab button {
+    margin-top: 15px;
+}
+
+select {
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    margin-right: 10px;
+}
+
+td[colspan] {
+    color: #888;
+}
+
+#recordsTable {
+    min-height: 150px;
+}
+
+#historySection button {
+    margin-top: 15px;
+}
+
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.tab-btn {
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: none;
+    background: #e2e8f0;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.tab-btn.active {
+    background: #3b82f6;
+    color: white;
+}
+
+.tab-btn:hover {
+    background: #cbd5e1;
+}
+.sidebar button:focus,
+.sidebar button:active {
+    background: #334155;
+    color: #fff;
+    outline: none;
+}
+.sidebar button.active {
+    background: #334155;
+    color: #fff;
+}
